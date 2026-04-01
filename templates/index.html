@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blog App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink: #1a0a2e;
+      --cream: #f0eaff;
+      --warm: #e8deff;
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --accent3: #ec4899;
+      --muted: #9d7ec9;
+      --card-bg: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(135deg, #0f0620 0%, #1a0a2e 40%, #0d1b4b 100%);
+      min-height: 100vh;
+      color: #f0eaff;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* Floating orbs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #7c3aed, transparent);
+      top: -100px; left: -100px;
+      animation: drift1 12s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #ec4899, transparent);
+      bottom: -80px; right: -80px;
+      animation: drift2 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(60px, 80px); }
+    }
+    @keyframes drift2 {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(-50px, -60px); }
+    }
+
+    /* HEADER */
+    header {
+      background: rgba(15, 6, 32, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(124, 58, 237, 0.4);
+      padding: 0 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, #a78bfa, #f0abfc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent3);
+      display: inline-block;
+      -webkit-text-fill-color: initial;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 12px #ec4899;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 12px #ec4899; }
+      50% { transform: scale(1.4); box-shadow: 0 0 24px #ec4899; }
+    }
+
+    .header-tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* HERO STRIP */
+    .hero-strip {
+      background: linear-gradient(90deg, #7c3aed, #a855f7, #ec4899, #a855f7, #7c3aed);
+      background-size: 300% 100%;
+      animation: shimmer 6s linear infinite;
+      color: #fff;
+      padding: 0.55rem 3rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: flex;
+      gap: 3rem;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    /* LAYOUT */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 3rem;
+      align-items: start;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* FORM PANEL */
+    .form-panel {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      border-radius: 16px;
+      padding: 2rem;
+      position: sticky;
+      top: 88px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 1.2rem;
+    }
+
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 1.8rem;
+      background: linear-gradient(90deg, #c4b5fd, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .field { margin-bottom: 1rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      background: rgba(255,255,255,0.07);
+      border: 1.5px solid rgba(124, 58, 237, 0.3);
+      border-radius: 8px;
+      color: #f0eaff;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      resize: none;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder { color: rgba(157,126,201,0.6); }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #a78bfa;
+      background: rgba(255,255,255,0.1);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.2);
+    }
+
+    .field textarea { height: 130px; }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.85rem;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.4);
+    }
+
+    .btn-submit:hover {
+      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      box-shadow: 0 6px 24px rgba(124,58,237,0.6);
+      transform: translateY(-1px);
+    }
+    .btn-submit:active { transform: scale(0.98); }
+
+    /* POSTS */
+    .posts-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1.8rem;
+      border-bottom: 1px solid rgba(124,58,237,0.4);
+      padding-bottom: 0.8rem;
+    }
+
+    .posts-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #e9d5ff, #fbcfe8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .posts-count {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* POST CARD */
+    .post-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      animation: slideIn 0.4s ease both;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(124,58,237,0.25);
+      border-color: rgba(168,85,247,0.5);
+    }
+
+    .post-number {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #a78bfa;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .post-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: #e9d5ff;
+    }
+
+    .post-content {
+      font-size: 0.9rem;
+      color: rgba(200,180,255,0.75);
+      line-height: 1.65;
+      margin-bottom: 1.2rem;
+    }
+
+    .post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(124,58,237,0.2);
+      padding-top: 0.9rem;
+    }
+
+    .post-date {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .btn-delete {
+      padding: 0.4rem 1rem;
+      background: transparent;
+      color: #f9a8d4;
+      border: 1.5px solid rgba(249,168,212,0.5);
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: rgba(236,72,153,0.2);
+      border-color: #ec4899;
+      color: #fff;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--muted);
+      border: 2px dashed rgba(124,58,237,0.3);
+      border-radius: 12px;
+    }
+
+    .empty-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(15,6,32,0.95);
+      backdrop-filter: blur(12px);
+      color: #e9d5ff;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 999;
+      border-left: 4px solid #a855f7;
+      box-shadow: 0 4px 24px rgba(124,58,237,0.4);
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+      .form-panel { position: static; }
+      header { padding: 0 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    Blog App
+  </div>
+  <span class="header-tag">O'zbek Blogi</span>
+</header>
+
+<div class="hero-strip">
+  <span>✦ So'nggi yangiliklar</span>
+  <span>✦ Fikrlaringizni ulashing</span>
+  <span>✦ Hamjamiyat blogi</span>
+</div>
+
+<div class="container">
+  <div class="form-panel">
+    <div class="section-label">✦ Yangi yozuv</div>
+    <h2 class="form-title">Post Qo'shish</h2>
+    <div class="field">
+      <label>Sarlavha</label>
+      <input type="text" id="titleInput" placeholder="Post sarlavhasini kiriting..."/>
+    </div>
+    <div class="field">
+      <label>Mazmun</label>
+      <textarea id="contentInput" placeholder="Post mazmunini yozing..."></textarea>
+    </div>
+    <button class="btn-submit" onclick="addPost()">Qo'shish →</button>
+  </div>
+
+  <div class="posts-panel">
+    <div class="posts-header">
+      <h2 class="posts-title">Postlar</h2>
+      <span class="posts-count" id="postCount">0 ta post</span>
+    </div>
+    <div id="postList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let posts = JSON.parse(localStorage.getItem('blogPosts') || '[]');
+
+  function savePosts() { localStorage.setItem('blogPosts', JSON.stringify(posts)); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function formatDate() {
+    return new Date().toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function render() {
+    const list = document.getElementById('postList');
+    document.getElementById('postCount').textContent = posts.length + ' ta post';
+
+    if (posts.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><p>Hali hech qanday post yo'q.<br/>Birinchi postingizni yozing!</p></div>`;
+      return;
+    }
+
+    list.innerHTML = posts.map((p, i) => `
+      <div class="post-card" style="animation-delay:${i * 0.05}s">
+        <div class="post-number">Post #${String(posts.length - i).padStart(2,'0')}</div>
+        <div class="post-title">${escHtml(p.title)}</div>
+        <div class="post-content">${escHtml(p.content)}</div>
+        <div class="post-footer">
+          <span class="post-date">📅 ${p.date}</span>
+          <button class="btn-delete" onclick="deletePost(${i})">O'chirish</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addPost() {
+    const title = document.getElementById('titleInput').value.trim();
+    const content = document.getElementById('contentInput').value.trim();
+    if (!title || !content) { showToast('⚠️ Sarlavha va mazmun kiriting!'); return; }
+    posts.unshift({ title, content, date: formatDate() });
+    savePosts(); render();
+    document.getElementById('titleInput').value = '';
+    document.getElementById('contentInput').value = '';
+    showToast("✓ Post muvaffaqiyatli qo'shildi!");
+  }
+
+  function deletePost(i) {
+    if (!confirm("Bu postni o'chirishni xohlaysizmi?")) return;
+    posts.splice(i, 1);
+    savePosts(); render();
+    showToast("🗑 Post o'chirildi");
+  }
+
+  render();
+</script>
+</body>
+</html>
